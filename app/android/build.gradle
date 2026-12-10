@@ -1,0 +1,33 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+buildscript {
+  repositories {
+    google()
+    mavenCentral()
+  }
+  dependencies {
+    classpath('com.android.tools.build:gradle')
+    classpath('com.facebook.react:react-native-gradle-plugin')
+    def kotlinVersion = findProperty('android.kotlinVersion')
+    classpath(kotlinVersion ? "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion" : 'org.jetbrains.kotlin:kotlin-gradle-plugin')
+  }
+}
+
+allprojects {
+  repositories {
+    google()
+    mavenCentral()
+    maven { url 'https://www.jitpack.io' }
+  }
+}
+
+apply plugin: "expo-root-project"
+apply plugin: "com.facebook.react.rootproject"
+
+// Build-config override (toolchain, not app code): the template defaults to
+// compileSdk 37, but Google has not published an API 37 platform package
+// (absent from repository2-1.xml; platform-37_r01.zip is 404), so it cannot
+// be installed. Pin to 36, the highest platform Google ships (and Expo's
+// own default). Build-tools 37.0.0 stays as AGP requests.
+rootProject.ext.compileSdkVersion = 36
+rootProject.ext.targetSdkVersion = 36

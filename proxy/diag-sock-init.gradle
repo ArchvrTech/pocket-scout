@@ -1,0 +1,24 @@
+// Diagnostic: can the Gradle daemon JVM open a plain TCP socket to the local proxy?
+try {
+  def s = new java.net.Socket()
+  s.connect(new java.net.InetSocketAddress('127.0.0.1', 18080), 5000)
+  println "INIT SOCK: connected to 127.0.0.1:18080 local=" + s.localAddress + ":" + s.localPort
+  s.close()
+  println "INIT SOCK: close ok"
+} catch (Exception e) {
+  println "INIT SOCK: FAILED " + e.class.name + ": " + e.message
+}
+try {
+  def s2 = new java.net.Socket()
+  s2.connect(new java.net.InetSocketAddress('127.0.0.1', 18080), 5000)
+  def out = s2.outputStream
+  out.write("CONNECT plugins.gradle.org:443 HTTP/1.1\r\nHost: plugins.gradle.org:443\r\n\r\n".bytes)
+  out.flush()
+  def inp = s2.inputStream
+  byte[] buf = new byte[256]
+  int n = inp.read(buf)
+  println "INIT SOCK: CONNECT reply bytes=" + n + " head=" + (n > 0 ? new String(buf, 0, Math.min(n, 60)) : "")
+  s2.close()
+} catch (Exception e) {
+  println "INIT SOCK2: FAILED " + e.class.name + ": " + e.message
+}

@@ -1,0 +1,19 @@
+name = "pocket-scout-server"
+main = "src/index.ts"
+compatibility_date = "2026-12-10"
+
+# KV namespace for the brief ("latest"), alerted pool addresses ("alerted")
+# and Expo push tokens ("push_tokens").
+# ⚠️ GANTI id di bawah dengan ID namespace yang dibuat di dashboard Cloudflare
+# (langkah 2 di SETUP-USER-STEPS.md). Jangan pakai nilai ini apa adanya.
+[[kv_namespaces]]
+binding = "SCOUT_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# Cron: scout jalan tiap 15 menit.
+[triggers]
+crons = ["*/15 * * * *"]
+
+# CoinGecko API key TIDAK ditulis di sini — set sebagai secret:
+#   wrangler secret put COINGECKO_API_KEY
+# (atau di dashboard: Settings → Variables → Add secret). Lihat SETUP-USER-STEPS.md.

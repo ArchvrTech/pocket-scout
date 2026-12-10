@@ -1,0 +1,14 @@
+// Diagnostic init script: print proxy-related system properties at daemon startup.
+// No credentials here; only reads and prints property names/values that are already set.
+def props = [
+  'https.proxyHost', 'https.proxyPort', 'https.proxyUser',
+  'http.proxyHost', 'http.proxyPort', 'http.proxyUser',
+  'https.nonProxyHosts', 'http.nonProxyHosts',
+  'java.net.preferIPv4Stack'
+]
+println "=== INIT DIAG: proxy system properties ==="
+props.each { k ->
+  def v = System.getProperty(k)
+  println "INIT DIAG: ${k} = ${v == null ? '<null>' : (k.toLowerCase().contains('user') || k.toLowerCase().contains('password') ? '<set>' : v)}"
+}
+println "=== INIT DIAG: end ==="
