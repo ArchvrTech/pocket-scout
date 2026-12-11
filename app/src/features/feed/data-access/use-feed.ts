@@ -12,7 +12,7 @@ export interface FeedState {
 }
 
 function toErrorMessage(err: unknown): string {
-  return err instanceof Error ? err.message : 'Gagal memuat feed. Coba lagi.'
+  return err instanceof Error ? err.message : 'Failed to load the feed. Try again.'
 }
 
 // Small hook for the vetted-pool feed: fetches GET /api/latest once on

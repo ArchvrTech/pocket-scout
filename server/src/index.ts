@@ -112,7 +112,7 @@ async function handleWallet(req: Request, env: Env): Promise<Response> {
     return json(
       {
         available: false,
-        error: "Wallet PnL membutuhkan CoinGecko Analyst plan (Mode B) — aktif setelah Worker deploy dengan key.",
+        error: "Wallet PnL requires the CoinGecko Analyst plan (Mode B) — active once the Worker is deployed with the key.",
       },
       503,
     );

@@ -9,7 +9,7 @@ export interface PushStatus {
   detail: string
 }
 
-let status: PushStatus = { state: 'idle', detail: 'Push setup belum berjalan.' }
+let status: PushStatus = { state: 'idle', detail: 'Push setup has not run yet.' }
 const listeners = new Set<() => void>()
 
 export function setPushStatus(next: PushStatus): void {

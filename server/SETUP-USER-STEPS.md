@@ -1,103 +1,115 @@
 # SETUP-USER-STEPS — Pocket Scout Server
 
-Langkah exact yang harus dilakukan **user** (dari HP juga bisa, lewat browser).
-Konektor Cloudflare di mesin ini read-only, jadi Worker tidak bisa dibuat dari
-sini. Yang sudah siap: semua kode di `~/workspace/pocket-scout/server/`
-(sudah dites lokal, lihat TEST-RESULTS.md).
+Exact steps the **user** has to do (a phone browser works). The Cloudflare
+connector on this machine is read-only, so the Worker cannot be created from
+here. Everything else is ready: all code lives in `server/` (tested locally,
+see TEST-RESULTS.md).
 
-Siapkan dulu:
-- Akun Cloudflare (gratis, daftar di https://dash.cloudflare.com/sign-up kalau belum ada).
-- CoinGecko Analyst API key — sudah ada di tangan user (dikirim CoinGecko via
-  email). **Jangan pernah paste key ke chat / file / screenshot.**
+Prepare first:
+- A Cloudflare account (free; sign up at https://dash.cloudflare.com/sign-up
+  if you don't have one).
+- A CoinGecko Analyst API key. **Never paste the key into chat, files, or
+  screenshots.**
 
 ---
 
-## Langkah 1 — Buat KV namespace
+## Step 1 — Create the KV namespace
 
-1. Buka https://dash.cloudflare.com → login.
-2. Menu kiri: cari grup **Storage & Databases** → **Workers KV**.
-   (KV TIDAK ada di dalam halaman Workers & Pages — kalau di sana cuma ada
-   "Create application" + tombol upgrade, berarti salah halaman. Abaikan
-   tombol upgrade, KV gratis.)
-3. Tombol **Create instance** (di UI baru namanya begitu; sama dengan
-   "Create namespace").
-4. Nama: `pocket-scout-kv` → **Create**.
-5. Di daftar namespace, salin **ID** namespace itu (klik nama namespace, ID ada
-   di halaman detail). Simpan dulu di catatan HP — dipakai di Langkah 3.
+1. Open https://dash.cloudflare.com and log in.
+2. Left menu: find the **Storage & Databases** group → **Workers KV**.
+   (KV is NOT inside the Workers & Pages page — if all you see there is
+   "Create application" plus an upgrade button, you are on the wrong page.
+   Ignore the upgrade button; KV is free.)
+3. Click **Create instance** (the new UI's name for "Create namespace").
+4. Name: `pocket-scout-kv` → **Create**.
+5. In the namespace list, copy the namespace **ID** (click the namespace
+   name; the ID is on its detail page). Keep it in your phone notes — it is
+   used in Step 3.
 
-## Langkah 2 — Buat Worker
+## Step 2 — Create the Worker
 
-1. Masih di **Workers & Pages** → tombol **Create** → pilih **Worker**.
-2. Nama Worker: `pocket-scout-server` → **Deploy** (nanti kodenya diganti).
-3. Setelah Worker jadi, buka halaman Worker itu.
+1. In **Workers & Pages** → **Create** → choose **Worker**.
+2. Worker name: `pocket-scout-server` → **Deploy** (the code gets replaced
+   next).
+3. Once the Worker exists, open its page.
 
-## Langkah 3 — Sambungkan KV + isi kode (2 cara, pilih salah satu)
+## Step 3 — Connect KV + add the code (two ways, pick one)
 
-### Cara A — lewat dashboard (paling mudah dari HP)
+### Option A — via the dashboard (easiest from a phone)
 
-1. Di halaman Worker → tab **Settings** → **Bindings** (di UI lama:
-   Settings → **Variables** → bagian KV Namespace Bindings) → **Add binding**:
+1. On the Worker page → **Settings** tab → **Bindings** (older UI:
+   Settings → **Variables** → KV Namespace Bindings section) → **Add binding**:
    - Variable name: `SCOUT_KV`
-   - KV namespace: pilih `pocket-scout-kv` (yang dibuat di Langkah 1)
+   - KV namespace: pick `pocket-scout-kv` (created in Step 1)
    - **Save**.
-3. Tab **Settings** → **Triggers** → **Cron Triggers** → **Add Cron Trigger**,
-   isi: `*/15 * * * *` → **Save**. (Artinya: jalan tiap 15 menit.)
-4. Kembali ke tab **Overview** → **Edit code** (atau tombol **Deploy** →
-   **Edit code**): hapus isi editor, lalu paste isi file-file ini dari repo
-   (satu per satu, sesuai nama file):
-   - `src/index.ts`, `src/scout.ts`, `src/coingecko.ts`, `src/screen.ts`,
-     `src/brief.ts`, `src/config.ts`
-   - Di editor dashboard, buat file dengan nama yang sama (tombol **+ Add file**
-     / ikon file) lalu paste isinya. Entry point tetap `src/index.ts`.
+2. **Settings** tab → **Triggers** → **Cron Triggers** → **Add Cron Trigger**,
+   enter `*/15 * * * *` (no space between `*` and `/`) → **Save**.
+   (It means: run every 15 minutes.)
+3. Back to the **Overview** tab → **Edit code**: delete the editor contents
+   and paste the code. Two shapes work:
+   - **Single file (what production runs):** paste all of `src/worker.js`
+     into the default `worker.js` file. It is the merged plain-JavaScript
+     build of the six TypeScript modules.
+   - **Six files:** create files with the same names under `src/` and paste
+     each one: `src/index.ts`, `src/scout.ts`, `src/coingecko.ts`,
+     `src/screen.ts`, `src/brief.ts`, `src/config.ts`. Entry point stays
+     `src/index.ts`.
    - **Save and deploy**.
 
-### Cara B — lewat laptop + wrangler (kalau ada laptop)
+### Option B — via laptop + wrangler
 
-1. Di laptop, buka folder `~/workspace/pocket-scout/server/`.
-2. Edit `wrangler.toml`: ganti `REPLACE_WITH_YOUR_KV_NAMESPACE_ID` dengan ID
-   dari Langkah 1.
-3. Jalankan:
+1. On the laptop, open the `server/` folder.
+2. Edit `wrangler.toml`: replace `REPLACE_WITH_YOUR_KV_NAMESPACE_ID` with
+   the ID from Step 1.
+3. Run:
    ```bash
    npm install
    npx wrangler deploy
    ```
-4. Cron trigger ikut ter-deploy otomatis dari `wrangler.toml`.
+4. The cron trigger deploys automatically from `wrangler.toml`.
 
-## Langkah 4 — Set secret CoinGecko API key
+## Step 4 — Set the CoinGecko API key secret
 
-1. Di halaman Worker → tab **Settings** → **Variables** → bagian **Secrets**
-   (atau tombol **Add secret**).
+1. On the Worker page → **Settings** tab → **Variables** → **Secrets**
+   section (or the **Add secret** button).
 2. Variable name: `COINGECKO_API_KEY`
-3. Value: **paste key CoinGecko** → **Save** / **Encrypt**.
-4. Worker otomatis redeploy. Key ini tidak pernah tampil lagi setelah disimpan.
+3. Value: **paste the CoinGecko key** → **Save** / **Encrypt**.
+4. The Worker redeploys automatically. The key is never shown again after
+   saving.
 
-## Langkah 5 — Cek Worker jalan
+## Step 5 — Verify the Worker is running
 
-1. Buka URL Worker (di tab **Overview**, bentuknya
+1. Open the Worker URL (on the **Overview** tab, shaped like
    `https://pocket-scout-server.<subdomain>.workers.dev`).
-2. Harus muncul JSON: `{"ok":true,"service":"pocket-scout-server",...}`.
-3. Buka `https://<url-worker>/api/latest` — pertama kali mungkin masih
-   `{"brief":null,...}` (belum ada cron run). Tunggu sampai 15 menit
-   berikutnya, lalu refresh: harus ada brief dengan `vetted` + `watchlist`.
-4. Cek cron jalan: tab **Logs** → **Begin log stream** → tunggu, harus ada
-   baris `[scout] SUMMARY: screened=... vetted=... watch=...`.
+2. You should see JSON: `{"ok":true,"service":"pocket-scout-server",...}`.
+3. Open `https://<worker-url>/api/latest` — at first it may still be
+   `{"brief":null,...}` (no cron run yet). Wait for the next 15-minute mark,
+   then refresh: there should be a brief with vetted + watchlist pools.
+4. Check the cron runs: **Logs** tab → **Begin log stream** → wait for a
+   `[scout] SUMMARY: screened=... vetted=... watch=...` line.
 
-## Langkah 6 — Beri URL Worker ke agen aplikasi
+## Step 6 — Give the Worker URL to the app build
 
-Kirim URL Worker (`https://pocket-scout-server.<subdomain>.workers.dev`) ke
-agen yang membangun aplikasi Android — itu `BASE_URL` yang dipakai app untuk
-`GET /api/latest`, `POST /api/register-push`, dan `GET /api/scan`.
+The app reads the Worker URL from the build-time env var
+`EXPO_PUBLIC_POCKET_SCOUT_API_URL` (EAS production environment + the `env`
+blocks in `app/eas.json`). Set it to
+`https://pocket-scout-server.<subdomain>.workers.dev` before building the
+release APK, then verify the bundled JS contains that URL (and no
+`localhost:8787`).
 
 ---
 
-## Kalau ada yang gagal
+## If something fails
 
-- **`/api/latest` tetap `brief: null` setelah 30 menit** → cek tab **Logs**:
-  kalau ada `[coingecko] GeckoTerminal request failed`, API publik sedang
-  rate-limit; tunggu 1 cron berikutnya. Kalau ada error `KV ... not found`,
-  binding `SCOUT_KV` belum tersambung (ulangi Langkah 3).
-- **Deploy gagal "KV namespace id invalid"** → ID di `wrangler.toml` salah
-  salin (Cara B) — salin ulang dari dashboard, tanpa spasi.
-- **Secret salah / key ditolak** → Worker otomatis fallback ke GeckoTerminal
-  (Mode A) dan tetap jalan; tapi untuk produksi, perbaiki secret di
-  Settings → Variables → Edit secret.
+- **`/api/latest` still `brief: null` after 30 minutes** → check the **Logs**
+  tab: `[coingecko] GeckoTerminal request failed` means the public API is
+  rate-limiting; wait one more cron run. A `KV ... not found` error means
+  the `SCOUT_KV` binding is not connected (redo Step 3).
+- **Deploy fails with "KV namespace id invalid"** → the ID in
+  `wrangler.toml` was copied wrong (Option B) — copy it again from the
+  dashboard, without spaces.
+- **Wrong secret / key rejected** → the Worker automatically falls back to
+  GeckoTerminal (Mode A) and keeps running; for production, fix the secret
+  under Settings → Variables → Edit secret.
+- **Dashboard editor lags on a phone** → the 28 KB single file is heavy for
+  the mobile code editor. Use a laptop browser or Option B (wrangler).

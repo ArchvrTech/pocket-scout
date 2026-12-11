@@ -13,7 +13,7 @@ export interface TrackRecordState {
 }
 
 function toErrorMessage(err: unknown): string {
-  return err instanceof Error ? err.message : 'Gagal memuat riwayat alert. Coba lagi.'
+  return err instanceof Error ? err.message : 'Failed to load the alert history. Try again.'
 }
 
 // Small hook for the alert history: fetches GET /api/alerts once on

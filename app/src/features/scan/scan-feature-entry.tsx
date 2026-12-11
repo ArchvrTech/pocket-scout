@@ -26,7 +26,7 @@ export function ScanCard() {
   async function submit(value: string) {
     const trimmed = value.trim()
     if (!trimmed) {
-      setError('Tempel dulu address token Solana (mint) yang mau dicek.')
+      setError('Paste a Solana token address (mint) to check first.')
       return
     }
     setError(null)
@@ -37,7 +37,7 @@ export function ScanCard() {
       await scanToken(trimmed)
       router.push({ params: { mint: trimmed }, pathname: '/verdict' })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Server tidak terjangkau. Coba lagi.')
+      setError(err instanceof Error ? err.message : 'Server unreachable. Try again.')
     } finally {
       setIsLoading(false)
     }
@@ -76,7 +76,7 @@ export function ScanCard() {
             <Card.Title className="text-xl font-bold">Scan Token</Card.Title>
           </View>
           <Card.Description className="leading-relaxed">
-            Tempel address token Solana (mint) atau pindai QR-nya, lalu cek apakah pool-nya lolos screening.
+            Paste a Solana token address (mint) or scan its QR code, then check whether its pool passes screening.
           </Card.Description>
         </Card.Body>
         <Input
@@ -87,13 +87,13 @@ export function ScanCard() {
             setAddress(value)
             setError(null)
           }}
-          placeholder="Address token, contoh: 7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump"
+          placeholder="Token address, e.g. 7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump"
           value={address}
         />
         {error ? <Text className="text-sm text-red-600 dark:text-red-400">{error}</Text> : null}
         <View className="gap-3">
           <Button isDisabled={!address.trim() || isLoading} onPress={() => void submit(address)}>
-            {isLoading ? 'Mengecek...' : 'Cek'}
+            {isLoading ? 'Checking...' : 'Check'}
           </Button>
           <Button variant="outline" onPress={() => void openCamera()}>
             Scan QR
@@ -104,9 +104,9 @@ export function ScanCard() {
       {showCamera && permission?.granted ? (
         <Card className="gap-4 p-5">
           <Card.Body className="gap-1">
-            <Card.Title className="text-xl font-bold">Pindai QR</Card.Title>
+            <Card.Title className="text-xl font-bold">Scan QR</Card.Title>
             <Card.Description className="leading-relaxed">
-              Arahkan kamera ke QR code yang berisi address token.
+              Point the camera at a QR code containing a token address.
             </Card.Description>
           </Card.Body>
           <CameraView
@@ -121,7 +121,7 @@ export function ScanCard() {
               setShowCamera(false)
             }}
           >
-            Tutup kamera
+            Close camera
           </Button>
         </Card>
       ) : null}
@@ -129,14 +129,14 @@ export function ScanCard() {
       {cameraDenied ? (
         <Card className="gap-4 p-5">
           <Card.Body className="gap-1">
-            <Card.Title className="text-xl font-bold">Izin kamera ditolak</Card.Title>
+            <Card.Title className="text-xl font-bold">Camera permission denied</Card.Title>
             <Card.Description className="leading-relaxed">
-              Tanpa izin kamera, QR tidak bisa dipindai. Kamu tetap bisa tempel address token manual di atas, atau
-              aktifkan izin kamera untuk aplikasi ini di Pengaturan HP lalu coba lagi.
+              Without camera permission, QR codes cannot be scanned. You can still paste a token address manually above, or
+              enable camera permission for this app in your phone settings and try again.
             </Card.Description>
           </Card.Body>
           <Button variant="outline" onPress={() => void openCamera()}>
-            Coba minta izin lagi
+            Ask for permission again
           </Button>
         </Card>
       ) : null}

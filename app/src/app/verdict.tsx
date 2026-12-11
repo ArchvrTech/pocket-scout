@@ -67,13 +67,13 @@ export default function VerdictScreen() {
           if (!found) {
             setView({
               verdict: 'tolak',
-              title: 'Pool tidak ditemukan',
+              title: 'Pool not found',
               subtitle: poolAddress,
               liquidity: null,
               price: null,
               poolAge: null,
               volume24h: null,
-              reasons: ['Pool tidak ditemukan di brief terakhir — mungkin sudah lewat dari jendela screening.'],
+              reasons: ['Pool not found in the latest brief — it may have aged out of the screening window.'],
               tokenMint: null,
               poolAddress,
               coingeckoUrl: null,
@@ -85,7 +85,7 @@ export default function VerdictScreen() {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Gagal memuat verdict. Coba lagi.')
+          setError(err instanceof Error ? err.message : 'Failed to load the verdict. Try again.')
         }
       } finally {
         if (!cancelled) {
@@ -113,7 +113,7 @@ export default function VerdictScreen() {
       setView(scanResultToView(result))
       setReverifyMint(null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Verifikasi ulang gagal. Coba lagi.')
+      setError(err instanceof Error ? err.message : 'Re-verification failed. Try again.')
     } finally {
       setIsReverifying(false)
     }
@@ -124,18 +124,18 @@ export default function VerdictScreen() {
       {isLoading ? (
         <View className="items-center gap-3 py-10">
           <ActivityIndicator size="large" />
-          <Text className="text-sm text-neutral-600 dark:text-neutral-300">Memuat verdict...</Text>
+          <Text className="text-sm text-neutral-600 dark:text-neutral-300">Loading verdict...</Text>
         </View>
       ) : null}
 
       {error ? (
         <Card className="gap-4 p-5">
           <Card.Body className="gap-1">
-            <Card.Title className="text-xl font-bold">Gagal memuat verdict</Card.Title>
+            <Card.Title className="text-xl font-bold">Failed to load verdict</Card.Title>
             <Card.Description className="leading-relaxed">{error}</Card.Description>
           </Card.Body>
           <Button variant="outline" onPress={() => setRetryNonce((n) => n + 1)}>
-            Coba lagi
+            Try again
           </Button>
         </Card>
       ) : null}
@@ -143,9 +143,9 @@ export default function VerdictScreen() {
       {!mint && !poolAddress ? (
         <Card className="gap-4 p-5">
           <Card.Body className="gap-1">
-            <Card.Title className="text-xl font-bold">Tidak ada pool untuk ditampilkan</Card.Title>
+            <Card.Title className="text-xl font-bold">No pool to show</Card.Title>
             <Card.Description className="leading-relaxed">
-              Buka layar Scout untuk memindai token, atau ketuk notifikasi pool yang lolos screening.
+              Open the Scout tab to scan a token, or tap a notification for a pool that passed screening.
             </Card.Description>
           </Card.Body>
         </Card>
@@ -155,7 +155,7 @@ export default function VerdictScreen() {
 
       {view && reverifyMint ? (
         <Button isDisabled={isReverifying} variant="outline" onPress={() => void handleReverify()}>
-          {isReverifying ? 'Memverifikasi...' : 'Verifikasi ulang (live scan)'}
+          {isReverifying ? 'Re-verifying...' : 'Re-verify (live scan)'}
         </Button>
       ) : null}
     </ShellUiPage>

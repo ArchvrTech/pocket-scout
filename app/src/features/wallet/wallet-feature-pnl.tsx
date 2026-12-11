@@ -45,7 +45,7 @@ export function WalletFeaturePnl({ account }: { account: Account }) {
       <Card.Body className="gap-3">
         <View className="flex-row items-center gap-2">
           <Ionicons color={tintColor} name="trending-up-outline" size={22} />
-          <Card.Title className="flex-1 text-xl font-bold">PnL Wallet</Card.Title>
+          <Card.Title className="flex-1 text-xl font-bold">Wallet PnL</Card.Title>
           <Pressable accessibilityLabel="Refresh PnL" disabled={pnl.isFetching} onPress={() => void pnl.refetch()}>
             <Ionicons color={tintColor} name={pnl.isFetching ? 'sync-outline' : 'refresh-outline'} size={20} />
           </Pressable>
@@ -57,7 +57,7 @@ export function WalletFeaturePnl({ account }: { account: Account }) {
           <WalletUiStatusAlert description={formatError(pnl.error)} status="danger" title="PnL error" />
         ) : data && !data.available ? (
           <Text className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-            PnL belum tersedia — butuh Worker Mode B (CoinGecko Analyst plan).
+            PnL unavailable — needs the Worker in Mode B (CoinGecko Analyst plan).
           </Text>
         ) : data?.available ? (
           <View className="gap-3">
@@ -75,14 +75,14 @@ export function WalletFeaturePnl({ account }: { account: Account }) {
                 </Text>
               </View>
               <View className="flex-row items-center justify-between">
-                <Text className="text-sm text-neutral-600 dark:text-neutral-300">Token</Text>
+                <Text className="text-sm text-neutral-600 dark:text-neutral-300">Tokens</Text>
                 <Text className="text-sm font-semibold">{data.total_tokens}</Text>
               </View>
             </View>
 
             {data.top_tokens.length > 0 ? (
               <View className="gap-2">
-                <Text className="text-sm font-bold">Top token</Text>
+                <Text className="text-sm font-bold">Top tokens</Text>
                 {data.top_tokens.map((token) => (
                   <View className="flex-row items-center justify-between gap-2" key={token.address}>
                     <Text className="flex-1 text-sm font-semibold" numberOfLines={1}>

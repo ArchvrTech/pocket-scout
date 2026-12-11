@@ -13,7 +13,7 @@ function formatAlertTime(iso: string): string {
   if (Number.isNaN(date.getTime())) {
     return iso
   }
-  return date.toLocaleString('id-ID', {
+  return date.toLocaleString('en-US', {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
@@ -30,7 +30,7 @@ export function TrackRecordFeatureEntry({ trackRecord }: { trackRecord: TrackRec
     return (
       <View className="items-center gap-3 py-10">
         <ActivityIndicator size="large" />
-        <Text className="text-sm text-neutral-600 dark:text-neutral-300">Memuat riwayat...</Text>
+        <Text className="text-sm text-neutral-600 dark:text-neutral-300">Loading history...</Text>
       </View>
     )
   }
@@ -39,11 +39,11 @@ export function TrackRecordFeatureEntry({ trackRecord }: { trackRecord: TrackRec
     return (
       <Card className="gap-4 p-5">
         <Card.Body className="gap-1">
-          <Card.Title className="text-xl font-bold">Gagal memuat riwayat alert</Card.Title>
+          <Card.Title className="text-xl font-bold">Failed to load alert history</Card.Title>
           <Card.Description className="leading-relaxed">{error}</Card.Description>
         </Card.Body>
         <Button variant="outline" onPress={refresh}>
-          Coba lagi
+          Try again
         </Button>
       </Card>
     )
@@ -54,19 +54,19 @@ export function TrackRecordFeatureEntry({ trackRecord }: { trackRecord: TrackRec
       {error ? (
         <Card className="gap-4 p-5">
           <Card.Body className="gap-1">
-            <Card.Title className="text-xl font-bold">Gagal memperbarui riwayat</Card.Title>
+            <Card.Title className="text-xl font-bold">Failed to refresh history</Card.Title>
             <Card.Description className="leading-relaxed">{error}</Card.Description>
           </Card.Body>
           <Button variant="outline" onPress={refresh}>
-            Coba lagi
+            Try again
           </Button>
         </Card>
       ) : null}
 
       <View className="gap-1">
-        <Text className="text-xl font-bold">Riwayat Alert</Text>
+        <Text className="text-xl font-bold">Alert History</Text>
         <Text className="text-sm" style={{ color: mutedColor }}>
-          {count} alert terkirim
+          {count} alerts sent
         </Text>
         <Text className="text-xs" style={{ color: mutedColor }}>
           Data by CoinGecko
@@ -77,7 +77,7 @@ export function TrackRecordFeatureEntry({ trackRecord }: { trackRecord: TrackRec
         <Card className="gap-4 p-5">
           <Card.Body className="gap-1">
             <Card.Description className="leading-relaxed">
-              Belum ada alert — alert pertama muncul begitu ada pool lolos screening.
+              No alerts yet — the first alert appears as soon as a pool passes screening.
             </Card.Description>
           </Card.Body>
         </Card>
@@ -113,7 +113,7 @@ function AlertItem({ alert }: { alert: AlertRecord }) {
             </Card.Description>
           </View>
           <View className="rounded-full px-3 py-1.5" style={{ backgroundColor: '#16A34A' }}>
-            <Text className="text-xs font-extrabold text-white">LOLOS</Text>
+            <Text className="text-xs font-extrabold text-white">VETTED</Text>
           </View>
         </View>
         <Text className="text-xs" style={{ color: mutedColor }}>
@@ -121,14 +121,14 @@ function AlertItem({ alert }: { alert: AlertRecord }) {
         </Text>
         <View className="flex-row flex-wrap gap-x-4 gap-y-1">
           <Text className="text-sm">
-            Likuiditas <Text className="font-semibold">{formatUsd(alert.liquidity_usd) ?? '—'}</Text>
+            Liquidity <Text className="font-semibold">{formatUsd(alert.liquidity_usd) ?? '—'}</Text>
           </Text>
           <Text className="text-sm">
-            Harga <Text className="font-semibold">{formatPrice(alert.price_usd)}</Text>
+            Price <Text className="font-semibold">{formatPrice(alert.price_usd)}</Text>
           </Text>
         </View>
         <Text className="text-xs" style={{ color: mutedColor }}>
-          {alert.reasons.length} alasan
+          {alert.reasons.length} reasons
         </Text>
       </Card>
     </Pressable>

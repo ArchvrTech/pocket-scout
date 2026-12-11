@@ -9,8 +9,8 @@ import type { PoolResult } from '@/features/scout/data-access/api'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 
 const BADGE_STYLE: Record<'lolos' | 'pantau', { backgroundColor: string; label: string }> = {
-  lolos: { backgroundColor: '#16A34A', label: 'LOLOS' },
-  pantau: { backgroundColor: '#D97706', label: 'PANTAU' },
+  lolos: { backgroundColor: '#16A34A', label: 'VETTED' },
+  pantau: { backgroundColor: '#D97706', label: 'WATCH' },
 }
 
 function formatBriefTime(iso: string): string {
@@ -18,7 +18,7 @@ function formatBriefTime(iso: string): string {
   if (Number.isNaN(date.getTime())) {
     return iso
   }
-  return date.toLocaleString('id-ID', {
+  return date.toLocaleString('en-US', {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
@@ -35,7 +35,7 @@ export function FeedFeatureEntry({ feed }: { feed: FeedState }) {
     return (
       <View className="items-center gap-3 py-10">
         <ActivityIndicator size="large" />
-        <Text className="text-sm text-neutral-600 dark:text-neutral-300">Memuat feed...</Text>
+        <Text className="text-sm text-neutral-600 dark:text-neutral-300">Loading feed...</Text>
       </View>
     )
   }
@@ -44,11 +44,11 @@ export function FeedFeatureEntry({ feed }: { feed: FeedState }) {
     return (
       <Card className="gap-4 p-5">
         <Card.Body className="gap-1">
-          <Card.Title className="text-xl font-bold">Gagal memuat feed</Card.Title>
+          <Card.Title className="text-xl font-bold">Failed to load feed</Card.Title>
           <Card.Description className="leading-relaxed">{error}</Card.Description>
         </Card.Body>
         <Button variant="outline" onPress={refresh}>
-          Coba lagi
+          Try again
         </Button>
       </Card>
     )
@@ -58,13 +58,13 @@ export function FeedFeatureEntry({ feed }: { feed: FeedState }) {
     return (
       <Card className="gap-4 p-5">
         <Card.Body className="gap-1">
-          <Card.Title className="text-xl font-bold">Belum ada brief</Card.Title>
+          <Card.Title className="text-xl font-bold">No brief yet</Card.Title>
           <Card.Description className="leading-relaxed">
-            Server scout jalan tiap 15 menit, coba lagi sebentar lagi.
+            The scout server runs every 15 minutes — try again shortly.
           </Card.Description>
         </Card.Body>
         <Button variant="outline" onPress={refresh}>
-          Muat ulang
+          Reload
         </Button>
       </Card>
     )
@@ -77,19 +77,19 @@ export function FeedFeatureEntry({ feed }: { feed: FeedState }) {
       {error ? (
         <Card className="gap-4 p-5">
           <Card.Body className="gap-1">
-            <Card.Title className="text-xl font-bold">Gagal memperbarui feed</Card.Title>
+            <Card.Title className="text-xl font-bold">Failed to refresh feed</Card.Title>
             <Card.Description className="leading-relaxed">{error}</Card.Description>
           </Card.Body>
           <Button variant="outline" onPress={refresh}>
-            Coba lagi
+            Try again
           </Button>
         </Card>
       ) : null}
 
       <View className="gap-1">
-        <Text className="text-xl font-bold">Feed Pool Vetted</Text>
+        <Text className="text-xl font-bold">Vetted Pool Feed</Text>
         <Text className="text-sm" style={{ color: mutedColor }}>
-          Brief {formatBriefTime(brief.generated_at)} · {brief.screened} pool di-screening
+          Brief {formatBriefTime(brief.generated_at)} · {brief.screened} pools screened
         </Text>
         <Text className="text-xs" style={{ color: mutedColor }}>
           Data by CoinGecko
@@ -100,14 +100,14 @@ export function FeedFeatureEntry({ feed }: { feed: FeedState }) {
         <Card className="gap-4 p-5">
           <Card.Body className="gap-1">
             <Card.Description className="leading-relaxed">
-              Belum ada pool lolos/pantau di brief terakhir.
+              No vetted or watchlist pools in the latest brief.
             </Card.Description>
           </Card.Body>
         </Card>
       ) : (
         <>
-          <FeedSection pools={brief.passed} title="Lolos screening" verdict="lolos" />
-          <FeedSection pools={brief.watch} title="Pantau" verdict="pantau" />
+          <FeedSection pools={brief.passed} title="Passed screening" verdict="lolos" />
+          <FeedSection pools={brief.watch} title="Watchlist" verdict="pantau" />
         </>
       )}
     </>
@@ -156,17 +156,17 @@ function FeedItem({ pool, verdict }: { pool: PoolResult; verdict: 'lolos' | 'pan
         </View>
         <View className="flex-row flex-wrap gap-x-4 gap-y-1">
           <Text className="text-sm">
-            Likuiditas <Text className="font-semibold">{view.liquidity ?? '—'}</Text>
+            Liquidity <Text className="font-semibold">{view.liquidity ?? '—'}</Text>
           </Text>
           <Text className="text-sm">
-            Harga <Text className="font-semibold">{formatPrice(view.price)}</Text>
+            Price <Text className="font-semibold">{formatPrice(view.price)}</Text>
           </Text>
           <Text className="text-sm">
-            Umur <Text className="font-semibold">{view.poolAge ?? '—'}</Text>
+            Age <Text className="font-semibold">{view.poolAge ?? '—'}</Text>
           </Text>
         </View>
         <Text className="text-xs" style={{ color: mutedColor }}>
-          {view.reasons.length} alasan
+          {view.reasons.length} reasons
         </Text>
       </Card>
     </Pressable>

@@ -150,8 +150,8 @@ export async function runScout(env: ScoutEnv): Promise<ScoutRunResult> {
     for (const pool of passed.filter((p) => newlyAlerted.includes(p.pool_address))) {
       const sent = await sendExpoPush(
         tokens,
-        "Pool lolos screening!",
-        `${pool.base_symbol}/${pool.quote_symbol} lolos semua aturan — liq ${fmtUsd(pool.liquidity_usd)}, harga ${fmtPrice(pool.price_usd)}`,
+        "Pool passed screening!",
+        `${pool.base_symbol}/${pool.quote_symbol} passed every rule — liq ${fmtUsd(pool.liquidity_usd)}, price ${fmtPrice(pool.price_usd)}`,
         { pool: `${pool.base_symbol}/${pool.quote_symbol}`, poolAddress: pool.pool_address, baseMint: pool.base_mint ?? "", url: pool.coingecko_url },
       );
       pushSent += sent;

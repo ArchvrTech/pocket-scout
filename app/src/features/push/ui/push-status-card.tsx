@@ -8,12 +8,12 @@ import { useTheme } from '@/features/shell/data-access/use-theme'
 import { usePushStatus } from '../data-access/push-status'
 
 const TITLES = {
-  idle: 'Push alert',
-  requesting: 'Push alert',
-  ready: 'Push alert aktif',
-  blocked: 'Push alert belum aktif',
-  denied: 'Push alert belum aktif',
-  error: 'Push alert bermasalah',
+  idle: 'Push alerts',
+  requesting: 'Push alerts',
+  ready: 'Push alerts active',
+  blocked: 'Push alerts not active',
+  denied: 'Push alerts not active',
+  error: 'Push alerts problem',
 } as const
 
 const ICONS = {

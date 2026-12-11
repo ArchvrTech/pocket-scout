@@ -597,8 +597,8 @@ async function runScout(env) {
     for (const pool of passed.filter((p) => newlyAlerted.includes(p.pool_address))) {
       const sent = await sendExpoPush(
         tokens,
-        "Pool lolos screening!",
-        `${pool.base_symbol}/${pool.quote_symbol} lolos semua aturan — liq ${fmtUsd(pool.liquidity_usd)}, harga ${fmtPrice(pool.price_usd)}`,
+        "Pool passed screening!",
+        `${pool.base_symbol}/${pool.quote_symbol} passed every rule — liq ${fmtUsd(pool.liquidity_usd)}, price ${fmtPrice(pool.price_usd)}`,
         { pool: `${pool.base_symbol}/${pool.quote_symbol}`, poolAddress: pool.pool_address, baseMint: pool.base_mint ?? "", url: pool.coingecko_url },
       );
       pushSent += sent;
@@ -727,7 +727,7 @@ async function handleWallet(req, env) {
     return json(
       {
         available: false,
-        error: "Wallet PnL membutuhkan CoinGecko Analyst plan (Mode B) — aktif setelah Worker deploy dengan key.",
+        error: "Wallet PnL requires the CoinGecko Analyst plan (Mode B) — active once the Worker is deployed with the key.",
       },
       503,
     );

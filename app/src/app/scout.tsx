@@ -18,9 +18,9 @@ export default function Scout() {
       <FeedFeatureEntry feed={feed} />
       <Card className="gap-4 p-5">
         <Card.Body className="gap-1">
-          <Card.Title className="text-xl font-bold">Riwayat Alert</Card.Title>
+          <Card.Title className="text-xl font-bold">Alert History</Card.Title>
           <Card.Description className="leading-relaxed">
-            Semua pool yang pernah lolos screening dan dikirim sebagai alert.
+            Every pool that passed screening and was sent as an alert.
           </Card.Description>
         </Card.Body>
         <Button
@@ -29,7 +29,7 @@ export default function Scout() {
             router.push('/track-record')
           }}
         >
-          Lihat riwayat alert
+          View alert history
         </Button>
       </Card>
     </ShellUiPage>

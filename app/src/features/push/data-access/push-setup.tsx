@@ -44,17 +44,17 @@ async function setupPush(): Promise<void> {
     setPushStatus({
       state: 'blocked',
       detail:
-        'EAS projectId belum ada di app config — push tidak bisa aktif sampai proyek EAS dibuat (login akun Expo).',
+        'No EAS projectId in the app config yet — push cannot activate until the EAS project is created (Expo account login).',
     })
     return
   }
 
-  setPushStatus({ state: 'requesting', detail: 'Meminta izin notifikasi…' })
+  setPushStatus({ state: 'requesting', detail: 'Requesting notification permission…' })
   const { status } = await Notifications.requestPermissionsAsync()
   if (status !== 'granted') {
     setPushStatus({
       state: 'denied',
-      detail: 'Izin notifikasi ditolak — aktifkan di pengaturan HP untuk menerima alert pool.',
+      detail: 'Notification permission denied — enable it in your phone settings to receive pool alerts.',
     })
     return
   }
@@ -64,12 +64,12 @@ async function setupPush(): Promise<void> {
     await registerPushToken(token)
     setPushStatus({
       state: 'ready',
-      detail: `Push aktif — token terdaftar ke server (${token.slice(0, 22)}…).`,
+      detail: `Push active — token registered with the server (${token.slice(0, 22)}…).`,
     })
   } catch (error) {
     setPushStatus({
       state: 'error',
-      detail: error instanceof Error ? error.message : 'Gagal mengambil / mendaftarkan push token.',
+      detail: error instanceof Error ? error.message : 'Failed to fetch / register the push token.',
     })
   }
 }
@@ -87,7 +87,7 @@ export function PushSetup() {
     setupPush().catch((error: unknown) => {
       setPushStatus({
         state: 'error',
-        detail: error instanceof Error ? error.message : 'Push setup gagal.',
+        detail: error instanceof Error ? error.message : 'Push setup failed.',
       })
     })
     return () => responseSubscription.remove()

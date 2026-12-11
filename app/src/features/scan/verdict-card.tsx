@@ -24,9 +24,9 @@ export interface VerdictView {
 }
 
 const VERDICT_STYLE: Record<Verdict, { backgroundColor: string; label: string }> = {
-  lolos: { backgroundColor: '#16A34A', label: 'LOLOS' },
-  pantau: { backgroundColor: '#D97706', label: 'PANTAU' },
-  tolak: { backgroundColor: '#DC2626', label: 'TOLAK' },
+  lolos: { backgroundColor: '#16A34A', label: 'VETTED' },
+  pantau: { backgroundColor: '#D97706', label: 'WATCH' },
+  tolak: { backgroundColor: '#DC2626', label: 'REJECTED' },
 }
 
 export function formatUsd(value: number | null): string | null {
@@ -59,19 +59,19 @@ export function formatPoolAge(poolCreatedAt: string | null): string | null {
   }
   const mins = Math.floor(ageMs / 60_000)
   if (mins < 60) {
-    return `${mins} mnt`
+    return `${mins} min`
   }
   const hours = ageMs / 3_600_000
   if (hours < 24) {
-    return `${hours < 10 ? hours.toFixed(1) : Math.round(hours)} jam`
+    return `${hours < 10 ? hours.toFixed(1) : Math.round(hours)}h`
   }
-  return `${Math.round(hours / 24)} hari`
+  return `${Math.round(hours / 24)}d`
 }
 
 export function scanResultToView(result: ScanResult): VerdictView {
   return {
     verdict: result.verdict,
-    title: result.token?.symbol ?? 'Token tidak dikenal',
+    title: result.token?.symbol ?? 'Unknown token',
     subtitle: result.pool?.name ?? result.address,
     liquidity: result.pool?.liquidity_usd ?? null,
     price: result.pool?.price_usd ?? null,
@@ -137,16 +137,16 @@ export function VerdictCard({ view }: { view: VerdictView }) {
         </View>
 
         <View className="gap-2">
-          <StatRow label="Likuiditas" value={view.liquidity ?? '—'} />
-          <StatRow label="Harga" value={formatPrice(view.price)} />
-          <StatRow label="Umur pool" value={view.poolAge ?? '—'} />
-          {view.volume24h !== null ? <StatRow label="Volume 24j" value={formatUsd(view.volume24h) ?? '—'} /> : null}
+          <StatRow label="Liquidity" value={view.liquidity ?? '—'} />
+          <StatRow label="Price" value={formatPrice(view.price)} />
+          <StatRow label="Pool age" value={view.poolAge ?? '—'} />
+          {view.volume24h !== null ? <StatRow label="Volume 24h" value={formatUsd(view.volume24h) ?? '—'} /> : null}
         </View>
 
         <View className="gap-2">
-          <Text className="text-sm font-bold">Alasan per aturan</Text>
+          <Text className="text-sm font-bold">Rule-by-rule reasons</Text>
           {view.reasons.length === 0 ? (
-            <Text className="text-sm text-neutral-600 dark:text-neutral-300">Tidak ada alasan dari server.</Text>
+            <Text className="text-sm text-neutral-600 dark:text-neutral-300">No reasons from the server.</Text>
           ) : (
             view.reasons.map((reason, index) => {
               const { color, mark } = reasonMark(reason, view.verdict)
@@ -164,29 +164,29 @@ export function VerdictCard({ view }: { view: VerdictView }) {
 
         {view.source ? (
           <Text className="text-xs" style={{ color: mutedColor }}>
-            Sumber: {view.source}
+            Source: {view.source}
           </Text>
         ) : null}
 
         <View className="gap-2">
           {view.tokenMint ? (
             <Button variant="outline" onPress={() => openUrl(jupiterSwapUrl(view.tokenMint as string))}>
-              Beli di Jupiter
+              Buy on Jupiter
             </Button>
           ) : null}
           {view.tokenMint ? (
             <Button variant="outline" onPress={() => openUrl(solscanTokenUrl(view.tokenMint as string))}>
-              Lihat token di Solscan
+              View token on Solscan
             </Button>
           ) : null}
           {view.poolAddress ? (
             <Button variant="outline" onPress={() => openUrl(solscanPoolUrl(view.poolAddress as string))}>
-              Lihat pool di Solscan
+              View pool on Solscan
             </Button>
           ) : null}
           {view.coingeckoUrl ? (
             <Button variant="outline" onPress={() => openUrl(view.coingeckoUrl as string)}>
-              Halaman pool CoinGecko
+              CoinGecko pool page
             </Button>
           ) : null}
         </View>
