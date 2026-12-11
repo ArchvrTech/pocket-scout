@@ -3,12 +3,14 @@
 //   GET  /api/latest            — last brief (vetted + watchlist + timestamp + source)
 //   POST /api/register-push     — { "expoPushToken": "ExponentPushToken[...]" }
 //   GET  /api/scan?address=... — live verdict for one token mint
+//   GET  /api/alerts            — alert history (newest first, max 100)
+//   GET  /api/wallet?address=... — wallet PnL (Mode B / Analyst plan only)
 //   GET  /                     — health check
 // All CoinGecko calls go through this Worker. The API key lives only as the
 // Worker secret COINGECKO_API_KEY and is never logged or sent to the app.
 import { OnchainClient } from "./coingecko.js";
 import { screenPool, screenFresh } from "./screen.js";
-import { runScout, type ScoutEnv } from "./scout.js";
+import { runScout, type AlertRecord, type ScoutEnv } from "./scout.js";
 import { fmtUsd } from "./brief.js";
 
 export interface Env extends ScoutEnv {
@@ -28,6 +30,19 @@ async function handleLatest(env: Env): Promise<Response> {
     return json({ brief: null, message: "No brief yet — the next cron run (every 15 min) will produce one." });
   }
   return json({ brief: JSON.parse(raw) });
+}
+
+async function handleAlerts(env: Env): Promise<Response> {
+  const raw = await env.SCOUT_KV.get("alert_history");
+  let alerts: AlertRecord[] = [];
+  if (raw) {
+    try {
+      alerts = JSON.parse(raw) as AlertRecord[];
+    } catch {
+      alerts = [];
+    }
+  }
+  return json({ alerts, count: alerts.length });
 }
 
 async function handleRegisterPush(req: Request, env: Env): Promise<Response> {
@@ -86,14 +101,51 @@ async function handleScan(req: Request, env: Env): Promise<Response> {
   });
 }
 
+async function handleWallet(req: Request, env: Env): Promise<Response> {
+  const address = new URL(req.url).searchParams.get("address")?.trim();
+  if (!address) {
+    return json({ error: "Missing query param: ?address=<solana wallet address>" }, 400);
+  }
+  const client = new OnchainClient(env.COINGECKO_API_KEY ?? "");
+  const pnl = await client.getWalletPnl(address);
+  if (pnl === null) {
+    return json(
+      {
+        available: false,
+        error: "Wallet PnL membutuhkan CoinGecko Analyst plan (Mode B) — aktif setelah Worker deploy dengan key.",
+      },
+      503,
+    );
+  }
+  const topTokens = [...pnl.tokenStats]
+    .sort((a, b) => b.realizedPnlUsd - a.realizedPnlUsd)
+    .slice(0, 10)
+    .map((t) => ({
+      symbol: t.symbol,
+      address: t.address,
+      realized_pnl_usd: t.realizedPnlUsd,
+      unrealized_pnl_usd: t.unrealizedPnlUsd,
+    }));
+  return json({
+    available: true,
+    address: pnl.address,
+    realized_pnl_usd: pnl.realizedPnlUsd,
+    unrealized_pnl_usd: pnl.unrealizedPnlUsd,
+    total_tokens: pnl.totalTokens,
+    top_tokens: topTokens,
+  });
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (req.method === "GET" && url.pathname === "/api/latest") return handleLatest(env);
     if (req.method === "POST" && url.pathname === "/api/register-push") return handleRegisterPush(req, env);
+    if (req.method === "GET" && url.pathname === "/api/alerts") return handleAlerts(env);
     if (req.method === "GET" && url.pathname === "/api/scan") return handleScan(req, env);
+    if (req.method === "GET" && url.pathname === "/api/wallet") return handleWallet(req, env);
     if (req.method === "GET" && url.pathname === "/") {
-      return json({ ok: true, service: "pocket-scout-server", endpoints: ["GET /api/latest", "POST /api/register-push", "GET /api/scan?address=<mint>"] });
+      return json({ ok: true, service: "pocket-scout-server", endpoints: ["GET /api/latest", "POST /api/register-push", "GET /api/scan?address=<mint>", "GET /api/wallet?address=<wallet>", "GET /api/alerts"] });
     }
     return json({ error: "Not found" }, 404);
   },

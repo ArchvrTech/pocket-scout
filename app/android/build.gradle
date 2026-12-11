@@ -24,10 +24,9 @@ allprojects {
 apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"
 
-// Build-config override (toolchain, not app code): the template defaults to
-// compileSdk 37, but Google has not published an API 37 platform package
-// (absent from repository2-1.xml; platform-37_r01.zip is 404), so it cannot
-// be installed. Pin to 36, the highest platform Google ships (and Expo's
-// own default). Build-tools 37.0.0 stays as AGP requests.
+// Pin SDK 36: RN 0.88 version catalog defaults compileSdk to 37, but Google
+// has not published an API 37 platform package (SDK only has up to android-36).
+// Must be set AFTER the expo-root-project plugin applies, since the plugin
+// uses setIfNotExist — assigning here overrides the catalog default.
 rootProject.ext.compileSdkVersion = 36
 rootProject.ext.targetSdkVersion = 36

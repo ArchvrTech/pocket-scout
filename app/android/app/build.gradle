@@ -85,10 +85,7 @@ android {
     ndkVersion rootProject.ext.ndkVersion
 
     buildToolsVersion rootProject.ext.buildToolsVersion
-    // Toolchain override: rootProject.ext.compileSdkVersion defaults to 37,
-    // but Google has not published an API 37 platform package (404 / absent
-    // from repository2-1.xml), so compile against 36 (installed).
-    compileSdk 36
+    compileSdk rootProject.ext.compileSdkVersion
 
     namespace 'com.anonymous.pocket_scout'
     defaultConfig {

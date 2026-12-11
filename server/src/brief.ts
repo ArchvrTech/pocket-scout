@@ -11,6 +11,8 @@ export interface PoolResult {
   quote_symbol: string;
   name: string;
   pool_address: string;
+  /** Base token mint — carried so a push tap / scan can re-verify the pool. */
+  base_mint: string | null;
   liquidity_usd: number | null;
   volume_24h_usd: number | null;
   price_usd: number | null;
@@ -35,6 +37,7 @@ export function toPoolResult(client: OnchainClient, pool: PoolData, reasons: str
     quote_symbol: pool.quoteSymbol,
     name: pool.name,
     pool_address: pool.poolAddress,
+    base_mint: pool.baseMint ?? null,
     liquidity_usd: pool.liquidityUsd,
     volume_24h_usd: pool.volume24hUsd,
     price_usd: pool.priceUsd,

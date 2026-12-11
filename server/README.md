@@ -28,6 +28,7 @@ Aplikasi Android ──HTTP──▶ Worker ini ──▶ CoinGecko Pro API (Mod
 | `GET` | `/api/latest` | Brief terakhir: `vetted` (`passed`) + `watch` + `failed` + `generated_at` + `source` |
 | `POST` | `/api/register-push` | Body `{ "expoPushToken": "ExponentPushToken[...]" }` — simpan token ke KV |
 | `GET` | `/api/scan?address=<mint>` | Verdict live: `lolos` / `pantau` / `tolak` + alasan per aturan |
+| `GET` | `/api/wallet?address=<wallet>` | PnL wallet Solana: realized + unrealized (USD) + 10 token teratas — **Mode B (Analyst plan) saja**; di Mode A mengembalikan `503 { available: false }` karena endpoint ini tidak ada di GeckoTerminal |
 
 Contoh `/api/scan`:
 
@@ -64,6 +65,9 @@ FDV $10.000–$5.000.000, ≥50 trader unik, buy ratio ≥55%, watchlist ≥$1.0
 - **Mode B (produksi)**: `COINGECKO_API_KEY` di-set sebagai Worker secret →
   `https://pro-api.coingecko.com/api/v3/onchain/...`, header
   `x-cg-pro-api-key`. Kalau key ditolak (401/403), otomatis fallback ke Mode A.
+  Pengecualian: **`/api/wallet` tidak punya fallback** — endpoint PnL
+  (`onchain/wallets/{address}/pnl`) tidak ada di GeckoTerminal, jadi di Mode A
+  selalu `503 { available: false }`.
 - **Mode A (fallback lokal, tanpa key)**: `https://api.geckoterminal.com/api/v2/...`
   — data onchain CoinGecko yang sama, tanpa key. **Mode ini hanya fallback
   lokal/tes; di produksi Worker jalan Mode B.** Sumber data selalu ditulis di

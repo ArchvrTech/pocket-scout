@@ -1,14 +1,21 @@
 import { ScrollView, View } from 'react-native'
-import type { PropsWithChildren } from 'react'
+import type { PropsWithChildren, ReactElement } from 'react'
 import { cn } from 'heroui-native/utils'
 
 type ShellUiPageProps = PropsWithChildren<{
   centered?: boolean
   contentClassName?: string
   contentContainerClassName?: string
+  refreshControl?: ReactElement
 }>
 
-export function ShellUiPage({ centered, contentClassName, contentContainerClassName, children }: ShellUiPageProps) {
+export function ShellUiPage({
+  centered,
+  contentClassName,
+  contentContainerClassName,
+  refreshControl,
+  children,
+}: ShellUiPageProps) {
   return (
     <ScrollView
       className="flex-1 bg-white dark:bg-black"
@@ -21,6 +28,7 @@ export function ShellUiPage({ centered, contentClassName, contentContainerClassN
         contentContainerClassName,
       )}
       contentInsetAdjustmentBehavior="automatic"
+      refreshControl={refreshControl}
     >
       <View className={cn('gap-6', contentClassName)}>{children}</View>
     </ScrollView>

@@ -8,6 +8,7 @@ import type { PropsWithChildren, ReactNode } from 'react'
 
 import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
+import { PushSetup } from '@/features/push/data-access/push-setup'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
 
 const identity: AppIdentity = { name: 'Pocket Scout', uri: 'pocket-scout://pocket-scout' }
@@ -35,6 +36,7 @@ function AppWalletProviders({ children }: PropsWithChildren) {
     <MobileWalletProvider cluster={cluster} identity={identity}>
       <View className="flex-1 bg-white dark:bg-black">
         {children}
+        <PushSetup />
         <ShellUiThemeStatusBar />
       </View>
     </MobileWalletProvider>

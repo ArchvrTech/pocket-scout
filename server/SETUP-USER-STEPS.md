@@ -15,8 +15,12 @@ Siapkan dulu:
 ## Langkah 1 — Buat KV namespace
 
 1. Buka https://dash.cloudflare.com → login.
-2. Menu kiri: **Workers & Pages** → tab **KV** (atau: Storage → KV).
-3. Tombol **Create namespace**.
+2. Menu kiri: cari grup **Storage & Databases** → **Workers KV**.
+   (KV TIDAK ada di dalam halaman Workers & Pages — kalau di sana cuma ada
+   "Create application" + tombol upgrade, berarti salah halaman. Abaikan
+   tombol upgrade, KV gratis.)
+3. Tombol **Create instance** (di UI baru namanya begitu; sama dengan
+   "Create namespace").
 4. Nama: `pocket-scout-kv` → **Create**.
 5. Di daftar namespace, salin **ID** namespace itu (klik nama namespace, ID ada
    di halaman detail). Simpan dulu di catatan HP — dipakai di Langkah 3.
@@ -31,8 +35,8 @@ Siapkan dulu:
 
 ### Cara A — lewat dashboard (paling mudah dari HP)
 
-1. Di halaman Worker → tab **Settings** → **Variables**.
-2. Bagian **KV Namespace Bindings** → **Add binding**:
+1. Di halaman Worker → tab **Settings** → **Bindings** (di UI lama:
+   Settings → **Variables** → bagian KV Namespace Bindings) → **Add binding**:
    - Variable name: `SCOUT_KV`
    - KV namespace: pilih `pocket-scout-kv` (yang dibuat di Langkah 1)
    - **Save**.

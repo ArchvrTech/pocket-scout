@@ -54,6 +54,24 @@ export interface TokenInfo {
   coingeckoCoinId: string | null;
 }
 
+/** One token's PnL inside a wallet (from .../onchain/wallets/{address}/pnl). */
+export interface WalletPnlToken {
+  address: string;
+  symbol: string | null;
+  name: string | null;
+  realizedPnlUsd: number;
+  unrealizedPnlUsd: number | null;
+}
+
+/** Wallet PnL summary (CoinGecko Pro only — no GeckoTerminal equivalent). */
+export interface WalletPnl {
+  address: string;
+  realizedPnlUsd: number;
+  unrealizedPnlUsd: number;
+  totalTokens: number;
+  tokenStats: WalletPnlToken[];
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export class OnchainClient {
@@ -197,6 +215,25 @@ export class OnchainClient {
     if (json === null) return null;
     return parseTokenInfo(dataObject(json));
   }
+
+  /**
+   * PnL for one Solana wallet, Mode B only.
+   * There is no GeckoTerminal equivalent for this endpoint, so in Mode A
+   * (or when the Pro call fails / is rejected) this returns null — callers
+   * must surface that as "unavailable", never silently fall back.
+   * Header value is never logged.
+   */
+  async getWalletPnl(address: string): Promise<WalletPnl | null> {
+    if (this.mode !== "coingecko") return null;
+    const r = await this.fetchJson(`${CG_BASE}/onchain/wallets/${address}/pnl?networks=solana`, {
+      "x-cg-pro-api-key": this.apiKey,
+    });
+    if (r.json === null) {
+      console.error(`[coingecko] wallet PnL request failed (HTTP ${r.status})`);
+      return null;
+    }
+    return parseWalletPnl(address, r.json);
+  }
 }
 
 // --- parsing (same shapes as the scout) ---------------------------------------
@@ -246,6 +283,36 @@ function parsePool(raw: unknown): PoolData | null {
     uniqueTraders24h: toNum(tx24.unique_traders),
     priceChange24hPct: toNum(chg24),
     poolCreatedAt: toStr(a.pool_created_at),
+  };
+}
+
+function parseWalletPnl(address: string, raw: unknown): WalletPnl | null {
+  if (!raw || typeof raw !== "object") return null;
+  const a = ((raw as Record<string, unknown>).data as Record<string, unknown> | undefined)?.attributes as
+    | Record<string, unknown>
+    | undefined;
+  if (!a) return null;
+  const stats = Array.isArray(a.token_stats) ? a.token_stats : [];
+  return {
+    address,
+    realizedPnlUsd: toNum(a.total_realized_pnl_usd) ?? 0,
+    unrealizedPnlUsd: toNum(a.total_unrealized_pnl_usd) ?? 0,
+    totalTokens: toNum(a.total_tokens) ?? stats.length,
+    tokenStats: stats
+      .map((t) => {
+        if (!t || typeof t !== "object") return null;
+        const s = t as Record<string, unknown>;
+        const tokenAddress = toStr(s.address);
+        if (!tokenAddress) return null;
+        return {
+          address: tokenAddress,
+          symbol: toStr(s.symbol),
+          name: toStr(s.name),
+          realizedPnlUsd: toNum(s.realized_pnl_usd) ?? 0,
+          unrealizedPnlUsd: toNum(s.unrealized_pnl_usd),
+        } satisfies WalletPnlToken;
+      })
+      .filter((t): t is WalletPnlToken => t !== null),
   };
 }
 

@@ -22,6 +22,20 @@ export interface ScoutRunResult {
   pushTokens: number;
 }
 
+/** One alerted pool as stored in KV "alert_history" (max 100, newest first). */
+export interface AlertRecord {
+  pool_address: string;
+  base_symbol: string;
+  quote_symbol: string;
+  name: string;
+  base_mint: string | null;
+  alerted_at: string;
+  liquidity_usd: number | null;
+  price_usd: number | null;
+  coingecko_url: string;
+  reasons: string[];
+}
+
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 
 async function kvJson<T>(kv: KVNamespace, key: string, fallback: T): Promise<T> {
@@ -138,7 +152,7 @@ export async function runScout(env: ScoutEnv): Promise<ScoutRunResult> {
         tokens,
         "Pool lolos screening!",
         `${pool.base_symbol}/${pool.quote_symbol} lolos semua aturan — liq ${fmtUsd(pool.liquidity_usd)}, harga ${fmtPrice(pool.price_usd)}`,
-        { pool: `${pool.base_symbol}/${pool.quote_symbol}`, poolAddress: pool.pool_address, url: pool.coingecko_url },
+        { pool: `${pool.base_symbol}/${pool.quote_symbol}`, poolAddress: pool.pool_address, baseMint: pool.base_mint ?? "", url: pool.coingecko_url },
       );
       pushSent += sent;
       console.log(`[scout] push for ${pool.name}: ${sent}/${tokens.length} delivered`);
@@ -148,6 +162,24 @@ export async function runScout(env: ScoutEnv): Promise<ScoutRunResult> {
   }
   if (newlyAlerted.length > 0) {
     await env.SCOUT_KV.put("alerted", JSON.stringify([...alerted, ...newlyAlerted]));
+    // Alert history (KV "alert_history"): newest first, capped at 100 records.
+    const alertedAt = new Date().toISOString();
+    const history = await kvJson<AlertRecord[]>(env.SCOUT_KV, "alert_history", []);
+    const newRecords: AlertRecord[] = passed
+      .filter((p) => newlyAlerted.includes(p.pool_address))
+      .map((p) => ({
+        pool_address: p.pool_address,
+        base_symbol: p.base_symbol,
+        quote_symbol: p.quote_symbol,
+        name: p.name,
+        base_mint: p.base_mint,
+        alerted_at: alertedAt,
+        liquidity_usd: p.liquidity_usd,
+        price_usd: p.price_usd,
+        coingecko_url: p.coingecko_url,
+        reasons: p.reasons,
+      }));
+    await env.SCOUT_KV.put("alert_history", JSON.stringify([...newRecords, ...history].slice(0, 100)));
   }
 
   return { brief, newlyAlerted, pushSent, pushTokens: tokens.length };

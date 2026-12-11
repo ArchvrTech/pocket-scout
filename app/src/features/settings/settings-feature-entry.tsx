@@ -5,6 +5,7 @@ import { Card } from 'heroui-native/card'
 import { Pressable, Text, View } from 'react-native'
 
 import { useTheme } from '@/features/shell/data-access/use-theme'
+import { PushStatusCard } from '@/features/push/ui/push-status-card'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switcher'
 import packageJson from '../../../package.json'
@@ -30,6 +31,7 @@ export function SettingsFeatureEntry() {
           </Pressable>
         </Link>
         <ShellUiThemeSwitcher />
+        <PushStatusCard />
       </View>
       <Text className="w-full py-3 text-center text-muted">{`${appName} v${appVersion}`}</Text>
     </ShellUiPage>
